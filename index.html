@@ -1,0 +1,646 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlipGo — Parking Validation Platform · DES324-1 Kick-Off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#111721;
+    --ink-soft:#3A4351;
+    --slate:#6E7887;
+    --line:#D7DBE0;
+    --page:#F1F2EF;
+    --card:#FFFFFF;
+    --signage:#17457F;
+    --barrier:#E8A317;
+    --alert:#B33A2B;
+    --maxw:860px;
+  }
+
+  *{box-sizing:border-box}
+
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{animation:none!important;transition:none!important}
+  }
+
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    font-size:16px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---------- barrier arm motif ---------- */
+  .barrier{
+    height:12px;
+    background:repeating-linear-gradient(
+      -45deg,
+      var(--barrier) 0 14px,
+      #F5F3EE 14px 28px
+    );
+    border-top:1px solid rgba(0,0,0,.18);
+    border-bottom:1px solid rgba(0,0,0,.18);
+  }
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    background:var(--signage);
+    color:#fff;
+    padding:56px 0 44px;
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:rgba(255,255,255,.72);
+    margin:0 0 18px;
+  }
+  h1{
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:700;
+    font-size:clamp(40px,8vw,72px);
+    line-height:.95;
+    letter-spacing:-.01em;
+    text-transform:uppercase;
+    margin:0 0 20px;
+  }
+  h1 .thin{display:block;color:var(--barrier)}
+  .standfirst{
+    max-width:52ch;
+    font-size:17px;
+    color:rgba(255,255,255,.86);
+    margin:0;
+  }
+  .meta{
+    margin-top:32px;
+    padding-top:20px;
+    border-top:1px solid rgba(255,255,255,.22);
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 32px;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    letter-spacing:.05em;
+    color:rgba(255,255,255,.75);
+  }
+
+  /* ---------- contents ---------- */
+  nav.toc{
+    background:var(--card);
+    border-bottom:1px solid var(--line);
+    padding:18px 0;
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  nav.toc ol{
+    list-style:none;
+    margin:0;padding:0;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 26px;
+    counter-reset:toc;
+  }
+  nav.toc a{
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:2px solid transparent;
+    padding-bottom:2px;
+  }
+  nav.toc a:hover,nav.toc a:focus-visible{color:var(--signage);border-bottom-color:var(--barrier)}
+  nav.toc li::before{
+    counter-increment:toc;
+    content:counter(toc,decimal-leading-zero);
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    color:var(--slate);
+    margin-right:7px;
+  }
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0 8px}
+  section + section{border-top:1px solid var(--line)}
+
+  .snum{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;
+    letter-spacing:.18em;
+    color:var(--slate);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h2{
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:700;
+    font-size:clamp(30px,5.2vw,44px);
+    line-height:1.02;
+    text-transform:uppercase;
+    letter-spacing:-.005em;
+    margin:0 0 26px;
+    color:var(--signage);
+  }
+  h3{
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:600;
+    font-size:22px;
+    letter-spacing:.02em;
+    text-transform:uppercase;
+    margin:40px 0 14px;
+    color:var(--ink);
+  }
+  h4{
+    font-size:14px;
+    font-weight:600;
+    margin:22px 0 6px;
+    color:var(--ink);
+  }
+  p{margin:0 0 16px;color:var(--ink-soft)}
+  strong{color:var(--ink);font-weight:600}
+
+  ul{margin:0 0 18px;padding-left:0;list-style:none}
+  ul li{
+    position:relative;
+    padding-left:20px;
+    margin-bottom:9px;
+    color:var(--ink-soft);
+  }
+  ul li::before{
+    content:"";
+    position:absolute;
+    left:2px;top:.62em;
+    width:7px;height:2px;
+    background:var(--barrier);
+  }
+
+  /* ---------- flow steps (a real sequence) ---------- */
+  .flow{margin:0 0 8px;padding:0;list-style:none;counter-reset:step}
+  .flow li{
+    position:relative;
+    padding:0 0 26px 54px;
+    margin:0;
+    border-left:1px solid var(--line);
+    margin-left:15px;
+  }
+  .flow li::before{
+    counter-increment:step;
+    content:counter(step);
+    position:absolute;
+    left:-15px;top:-2px;
+    width:30px;height:30px;
+    display:grid;place-items:center;
+    background:var(--signage);
+    color:#fff;
+    border-radius:50%;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;font-weight:600;
+  }
+  .flow li:last-child{border-left-color:transparent;padding-bottom:4px}
+  .flow .stage{
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:600;
+    font-size:19px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    color:var(--ink);
+    display:block;
+    margin-bottom:2px;
+    line-height:1.2;
+  }
+  .flow p{margin:0}
+
+  /* ---------- tables ---------- */
+  .tablewrap{overflow-x:auto;margin:0 0 20px}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:460px}
+  th{
+    text-align:left;
+    font-family:"Barlow Condensed",sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--slate);
+    border-bottom:2px solid var(--ink);
+    padding:0 16px 8px 0;
+  }
+  td{
+    padding:12px 16px 12px 0;
+    border-bottom:1px solid var(--line);
+    color:var(--ink-soft);
+    vertical-align:top;
+  }
+  td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  td.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+  /* ---------- callouts ---------- */
+  .research{
+    background:var(--card);
+    border-left:3px solid var(--barrier);
+    padding:22px 24px 8px;
+    margin:0 0 20px;
+  }
+  .research .tag{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--barrier);
+    display:block;
+    margin-bottom:12px;
+  }
+  .research ol{margin:0;padding-left:18px}
+  .research li{margin-bottom:12px;color:var(--ink-soft)}
+
+  .tiers{display:grid;gap:14px;margin-bottom:20px}
+  .tier{
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:18px 20px;
+  }
+  .tier .lbl{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--signage);
+    display:block;
+    margin-bottom:6px;
+  }
+  .tier b{
+    font-family:"Barlow Condensed",sans-serif;
+    font-size:19px;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    display:block;
+    margin-bottom:5px;
+  }
+  .tier p{margin:0;font-size:14.5px}
+
+  .stake{margin-bottom:26px}
+  .stake > span{
+    display:inline-block;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#fff;
+    background:var(--ink);
+    padding:3px 9px;
+    margin-bottom:12px;
+  }
+
+  .limitation li::before{background:var(--alert)}
+
+  footer{
+    background:var(--ink);
+    color:rgba(255,255,255,.6);
+    padding:40px 0;
+    margin-top:64px;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;
+    letter-spacing:.05em;
+  }
+  footer p{color:rgba(255,255,255,.6);margin:0 0 6px}
+
+  a:focus-visible,summary:focus-visible{
+    outline:2px solid var(--barrier);
+    outline-offset:3px;
+  }
+
+  @media (max-width:600px){
+    section{padding:44px 0 4px}
+    nav.toc{position:static}
+    nav.toc ol{gap:6px 18px}
+  }
+
+  @media print{
+    nav.toc,footer{display:none}
+    body{background:#fff}
+    header.mast{background:#fff;color:#000;padding-top:0}
+    h1,.standfirst,.meta,.eyebrow{color:#000}
+    section{page-break-inside:avoid}
+  }
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <p class="eyebrow">DES324-1 · Entrepreneurship for Digital Business · Kick-Off</p>
+    <h1>SlipGo<span class="thin">Every slip counts</span></h1>
+    <p class="standfirst">The barrier is already automated. The receipt check isn't. This is the layer between the two — replacing the validation counter with a verifiable transaction flow.</p>
+    <div class="meta">
+      <span>SIIT · Thammasat University</span>
+      <span>Kick-off</span>
+      <span>Working draft v2</span>
+    </div>
+  </div>
+</header>
+<div class="barrier"></div>
+
+<nav class="toc">
+  <div class="wrap">
+    <ol>
+      <li><a href="#problem">Problem</a></li>
+      <li><a href="#solution">Solution</a></li>
+      <li><a href="#sustainability">Sustainability</a></li>
+      <li><a href="#advantages">Advantages</a></li>
+      <li><a href="#limitations">Limitations</a></li>
+      <li><a href="#future">Future scope</a></li>
+    </ol>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= 1 ================= -->
+<section id="problem">
+  <p class="snum">Section 01</p>
+  <h2>Problem Statement</h2>
+
+  <p>Most shopping malls and marketplaces in Thailand offer free or discounted parking to customers who spend above a minimum amount. Although the parking barriers themselves are already automated — many large malls, including Future Park Rangsit, now use License Plate Recognition (LPR) cameras at entry and exit — the validation step in between is still entirely manual.</p>
+
+  <p>A customer must collect paper receipts from every store, walk to a customer service counter that is often on a different floor from where they parked, queue, and have a staff member visually inspect the receipts and stamp the parking ticket. The counter staff has no way to verify in real time whether a receipt is genuine, whether it has already been used, or whether it even belongs to the person presenting it.</p>
+
+  <p>The core issue is architectural: the mall's parking system and the point-of-sale systems of its tenant stores are operated by different vendors and share no data. <strong>A human at a counter is currently the integration layer between them.</strong></p>
+
+  <h3>Pain points by stakeholder</h3>
+
+  <div class="stake">
+    <span>Customers</span>
+    <ul>
+      <li>Must physically travel to a validation counter and queue, often in the opposite direction from the car park</li>
+      <li>Must retain every paper receipt; a lost receipt means a lost entitlement</li>
+      <li>Cannot see accumulated spending until reaching the counter, making it impossible to plan purchases</li>
+      <li>Spending across multiple stores is frequently not combinable, or the rules are unclear</li>
+      <li>Unused entitlement is forfeited and cannot be carried forward</li>
+      <li>Customers in a hurry — the exact group most likely to make a large purchase and leave immediately — are the least able to spend time claiming a benefit they have already earned</li>
+    </ul>
+  </div>
+
+  <div class="stake">
+    <span>Tenant stores</span>
+    <ul>
+      <li>No visibility into whether the parking benefit they fund actually drives repeat visits or sales</li>
+      <li>Staff absorb the burden of explaining mall-wide parking conditions they do not control</li>
+    </ul>
+  </div>
+
+  <div class="stake">
+    <span>Mall / property operators</span>
+    <ul>
+      <li>Receipt authenticity cannot be verified at the counter, allowing forged, duplicated, and discarded receipts to be redeemed</li>
+      <li>Staff must be assigned to validation counters throughout operating hours, a recurring labour cost that produces no direct revenue</li>
+      <li>Redemption data is fragmented and cannot be analysed to measure the true cost or commercial return of the parking subsidy</li>
+      <li>Promotional conditions cannot be changed quickly, because every change must be communicated to front-line staff at every counter</li>
+    </ul>
+  </div>
+
+  <h3>Primary research</h3>
+  <div class="research">
+    <span class="tag">Findings from direct enquiry</span>
+    <ol>
+      <li><strong>Receipt validity is same-day only.</strong> Confirmed with mall service staff — accumulated spending resets daily and receipts from previous days are not accepted. The system's accrual and expiry rules are modelled on this real operational constraint rather than an assumed one.</li>
+      <li><strong>Entry and exit are already dual-identifier systems.</strong> At the malls surveyed, customers receive a paper ticket <em>and</em> their plate is captured on entry. Both identifiers point to the same parking session, and either can be used to exit — the plate is the primary path, the ticket is the fallback when the camera fails to read. Our design mirrors this same redundancy.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= 2 ================= -->
+<section id="solution">
+  <p class="snum">Section 02</p>
+  <h2>Our Solution</h2>
+
+  <p>A cloud-based, multi-tenant <strong>parking validation platform</strong> that sits between tenant point-of-sale systems and the mall's existing parking infrastructure, replacing the manual validation counter with an automated, verifiable transaction flow.</p>
+
+  <p>The platform is delivered as a <strong>Progressive Web App</strong>. Users authenticate via LINE Login or phone OTP — no native application download is required, which is essential for a service used only a few times per month.</p>
+
+  <h3>End-to-end flow</h3>
+  <ol class="flow">
+    <li>
+      <span class="stage">Entry</span>
+      <p>The customer drives in. The mall's existing LPR camera reads the plate and the barrier issues a paper ticket. A parking session is created with two identifiers pointing to it: the plate number and the ticket ID.</p>
+    </li>
+    <li>
+      <span class="stage">Purchase</span>
+      <p>The customer buys something. The store's POS calls our Merchant API, which returns a single-use signed token rendered as a QR code and printed on the receipt.</p>
+    </li>
+    <li>
+      <span class="stage">Accrual</span>
+      <p>The customer scans the QR with their phone camera. The web app opens, they log in (first visit only), and the transaction is attached to their account as points.</p>
+    </li>
+    <li>
+      <span class="stage">Redemption</span>
+      <p>Once the threshold is met, the customer chooses what to redeem. The platform resolves their parking session — by the plate stored on their profile, or by scanning the paper ticket — and pushes the entitlement to the mall's parking system.</p>
+    </li>
+    <li>
+      <span class="stage">Exit</span>
+      <p>The customer drives out. The LPR camera reads the plate, the parking system already holds the entitlement, and the barrier opens. No counter, no stamp, no stop.</p>
+    </li>
+  </ol>
+
+  <h3>Identity model</h3>
+  <p>Three entities are deliberately kept separate and joined only through the user account:</p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Entity</th><th>Holds</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Transaction</td><td>Store, amount, timestamp</td><td>QR token from POS</td></tr>
+        <tr><td>Account</td><td>Registered plate numbers</td><td>User profile</td></tr>
+        <tr><td>Parking session</td><td>Plate + ticket ID, entry time</td><td>Mall parking system</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The receipt QR contains no vehicle information — the store has no way of knowing what car the customer arrived in, and does not need to. <strong>The user account is the join key.</strong> This keeps the POS integration minimal, which is critical to merchant adoption.</p>
+  <p>Entitlements are bound to the <strong>parking session</strong>, never to the plate itself. The plate is only a lookup mechanism.</p>
+
+  <h3>Merchant onboarding tiers</h3>
+  <p>To avoid requiring every tenant to modify their POS, three integration levels are supported:</p>
+  <div class="tiers">
+    <div class="tier">
+      <span class="lbl">Tier 1</span>
+      <b>POS integration</b>
+      <p>The POS calls the Merchant API and prints the QR directly on the receipt. Lowest friction for the customer.</p>
+    </div>
+    <div class="tier">
+      <span class="lbl">Tier 2</span>
+      <b>Merchant web portal</b>
+      <p>Staff enter the transaction amount in a browser and the QR is displayed on screen or tablet. Requires no change to existing POS hardware or software, making it viable for the majority of smaller tenants.</p>
+    </div>
+    <div class="tier">
+      <span class="lbl">Tier 3</span>
+      <b>Manual verification</b>
+      <p>For non-participating stores, the customer photographs the receipt and the claim is queued for mall administrator approval. Receipt number, branch, and date are hashed to prevent duplicate submission.</p>
+    </div>
+  </div>
+
+  <h3>Anti-fraud design</h3>
+  <ul>
+    <li>Each QR token is <strong>single-use, server-signed, and bound to a specific transaction</strong>, so a photographed or forwarded receipt cannot be redeemed twice</li>
+    <li>Tokens <strong>expire at midnight</strong> in the tenant's local timezone, matching the mall's existing same-day rule</li>
+    <li>Possession of a valid POS-issued token is itself proof of presence, making the system resistant to GPS spoofing; location is used only as a secondary signal</li>
+    <li>A plate can only be newly registered to an account while that plate has an <strong>active session in the mall</strong>, proving the user is physically with the vehicle</li>
+    <li>Borrowed or unfamiliar vehicles are handled through <strong>paper ticket scanning</strong>, which requires physical possession of the ticket and therefore cannot be exploited remotely</li>
+    <li>All registration and redemption events are logged for retrospective audit</li>
+  </ul>
+
+  <h3>Vendor-agnostic architecture</h3>
+  <p>The platform integrates with parking infrastructure through a pluggable <strong>adapter layer</strong>. Sessions are resolved through a <code class="mono">ParkingSessionIdentifier</code> abstraction that accepts either a plate number or a ticket ID and returns the same session — mirroring the dual-identifier behaviour already present in real installations. Supporting an additional parking vendor requires only a new adapter, not changes to core logic.</p>
+</section>
+
+<!-- ================= 3 ================= -->
+<section id="sustainability">
+  <p class="snum">Section 03</p>
+  <h2>Sustainability</h2>
+
+  <p>The platform is not defensible because the idea is difficult to conceive — it is defensible because of what accumulates after launch.</p>
+
+  <ul>
+    <li><strong>Two-sided network effects.</strong> Malls prefer a platform that has already onboarded tenants; tenants prefer a platform their mall already runs. A later entrant must rebuild both sides of the network from zero.</li>
+    <li><strong>Multi-mall coverage.</strong> Chain tenants operating across several malls integrate once and are covered everywhere. A mall building this in-house, or a parking vendor extending its own product, can only ever cover the properties it controls — forcing chain tenants into repeated, per-property integrations. This is a structural advantage, not a feature advantage.</li>
+    <li><strong>Switching cost.</strong> Once integrated with a mall's POS ecosystem and parking system, migrating to a competitor requires re-integrating the entire tenant base.</li>
+    <li><strong>Accumulated data.</strong> Longitudinal data on which promotional thresholds actually drive spending becomes an analytics product in its own right, and a new entrant starts with none of it.</li>
+    <li><strong>Unglamorous integration work.</strong> Adapters for each parking vendor, each POS variant, and each LPR edge case take months to build and are rarely replicated quickly by those copying the concept.</li>
+  </ul>
+
+  <h3>Revenue model</h3>
+  <ul>
+    <li>SaaS subscription per property</li>
+    <li>Per-transaction fee on validated redemptions</li>
+    <li>Analytics dashboard as a premium tier</li>
+    <li>Long-term expansion from parking validation into a mall-wide loyalty layer, built on transaction data the platform already holds</li>
+  </ul>
+
+  <h3>Positioning against incumbent parking vendors</h3>
+  <p>Established LPR and barrier vendors are the most credible competitive threat: they are already installed, already contracted, and already have relationships with mall management. However, their business is hardware, installation, and maintenance contracts — high-value, low-volume sales. Building and servicing a merchant network of hundreds of individual tenants for recurring low-value fees is a different go-to-market motion with a sales organisation they do not have.</p>
+  <p>The intended posture is therefore <strong>partnership rather than confrontation</strong>: the vendor gains a software capability to sell into properties without building a software organisation, and the platform gains distribution it could not otherwise reach. Vendor-agnostic architecture is what makes this posture credible.</p>
+</section>
+
+<!-- ================= 4 ================= -->
+<section id="advantages">
+  <p class="snum">Section 04</p>
+  <h2>Advantages</h2>
+
+  <div class="stake">
+    <span>For customers</span>
+    <ul>
+      <li>Zero installation — scan to browser, with time-to-first-value under 30 seconds</li>
+      <li>Spending across all participating tenants is combined into one balance</li>
+      <li>Points can be accumulated and redeemed at any time before midnight, from anywhere in the mall</li>
+      <li>No queueing, no counter visit, no paper receipt retention</li>
+      <li>Balance and remaining threshold are visible at all times</li>
+    </ul>
+  </div>
+
+  <div class="stake">
+    <span>For tenant stores</span>
+    <ul>
+      <li>Tier 2 onboarding requires no POS modification and no hardware investment</li>
+      <li>Visibility into how the parking benefit correlates with transaction volume</li>
+      <li>Removes the burden of explaining mall-wide validation rules</li>
+    </ul>
+  </div>
+
+  <div class="stake">
+    <span>For mall operators</span>
+    <ul>
+      <li>Every redemption is backed by a verifiable, single-use transaction token, eliminating forged and reused receipts</li>
+      <li>Validation counter staffing can be reduced or reallocated</li>
+      <li>Promotional rules can be changed centrally and take effect immediately across all tenants</li>
+      <li>Complete redemption data enables measurement of the actual cost and return of the parking subsidy</li>
+    </ul>
+  </div>
+
+  <div class="stake">
+    <span>Technical</span>
+    <ul>
+      <li>Multi-tenant with per-tenant isolation, configuration, and rule sets</li>
+      <li>Vendor-agnostic adapter layer for both parking and POS integration</li>
+      <li>Containerised, horizontally scalable cloud deployment</li>
+      <li>Graceful degradation across three merchant tiers and two session-identifier paths</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 5 ================= -->
+<section id="limitations">
+  <p class="snum">Section 05</p>
+  <h2>Limitations &amp; Assumptions</h2>
+
+  <h3>Assumptions</h3>
+  <ul>
+    <li>Participating malls operate an LPR or ticket-based parking system exposing a programmable interface for applying entitlements</li>
+    <li>Tenant stores are willing to issue transaction tokens through at least one of the three supported tiers</li>
+    <li>Customers have a smartphone with a camera and network access inside the mall</li>
+    <li>Same-day accrual expiry reflects prevailing mall policy, as confirmed through primary research</li>
+  </ul>
+
+  <h3>Limitations</h3>
+  <ul class="limitation">
+    <li>The system depends on merchant participation. Non-participating stores are supported only through manual verification, which is slower and requires administrator review.</li>
+    <li><strong>No integration with production POS or parking systems.</strong> Both are simulated through mock services behind the adapter layer, including a control panel for demonstrating vehicle entry, exit, and camera-read failure.</li>
+    <li>Testing is limited to one or two simulated tenants and does not represent production-scale load at a real property.</li>
+    <li>Users who have neither registered a plate nor retained their paper ticket cannot be served by the platform and must use the existing counter process. This is out of scope.</li>
+    <li>Redemption is limited to one account per parking session; scenarios involving multiple customers pooling spending toward one vehicle are not supported in this phase.</li>
+    <li>The platform does not handle parking payment itself, only the application of entitlements. Payment remains with the existing parking system.</li>
+  </ul>
+</section>
+
+<!-- ================= 6 ================= -->
+<section id="future">
+  <p class="snum">Section 06</p>
+  <h2>Future Scope</h2>
+
+  <p>Parking validation is the entry point, not the ceiling. To validate parking at all, the platform must already hold verified, itemised transaction data from every participating tenant in the property, tied to an authenticated customer account. That is the same data foundation a property-wide membership and loyalty program runs on.</p>
+
+  <p><strong>Parking validation is the wedge; loyalty is the platform.</strong> The parking benefit is what gets tenants to integrate and customers to create accounts, because it already exists at every property and requires no new budget to justify. Once those integrations and accounts are in place, the loyalty layer is largely rule configuration on top of infrastructure that has already been built and paid for.</p>
+
+  <h3>Why this wedge works</h3>
+  <ul>
+    <li>Every property already operates a parking benefit, so adoption does not depend on approving a new spending line</li>
+    <li>Conventional loyalty programs are opt-in and most shoppers never enrol — but nearly every driver parks, making customer acquisition substantially cheaper</li>
+    <li>Most existing programs cannot independently verify that a transaction occurred; this platform can, because the token originates from the point of sale</li>
+  </ul>
+
+  <h3>The data model does not change</h3>
+  <p>The core relationship — <code class="mono">Transaction → Account → Points</code> — is already a loyalty model. A parking entitlement is simply one redemption type among several. Introducing a <code class="mono">RedemptionType</code> abstraction alongside <code class="mono">ParkingSessionIdentifier</code> allows vouchers, discounts, and tenant offers to be added as additional implementations without altering core logic.</p>
+
+  <h3>Candidate extensions</h3>
+  <ul>
+    <li>Cross-tenant point redemption — points earned at one store spent at another</li>
+    <li>Tiered membership based on cumulative spend across the property</li>
+    <li>Targeted promotions driven by observed purchase behaviour</li>
+    <li>Tenant-funded campaigns, with attribution reporting back to the tenant</li>
+    <li>Multi-property membership for operators running several sites</li>
+  </ul>
+
+  <h4>Scope note</h4>
+  <p>None of the above is in scope for this startup project. The extension is described here to demonstrate that the architecture accommodates it, and the design will include the abstraction points required to support it. Implementation for this term remains limited to parking validation.</p>
+
+  <h4>Open question for validation</h4>
+  <p>Target properties should be checked for existing loyalty programs, to determine whether this platform would complement or compete with them. Community malls and standalone marketplaces frequently operate no program at all, which makes them the stronger initial target regardless.</p>
+</section>
+
+</main>
+
+<div class="barrier"></div>
+<footer>
+  <div class="wrap">
+    <p>SlipGo — working name. Survey figures still to be confirmed.</p>
+    <p>DES324-1 Startup Project · Kick-off</p>
+  </div>
+</footer>
